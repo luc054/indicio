@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificador de anúncios Öus</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#fff; --ink:#1b1f29; --mute:#5d6575; --line:#e3e6eb; --accent:#14213d; --accent2:#fca311;
+  --alta:#c62828; --alta-bg:#fdecea; --mod:#b26a00; --mod-bg:#fff4e0; --baixa:#2e7d32; --baixa-bg:#e8f5e9; --neutro-bg:#eef0f3;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#11141a; --card:#1a1e26; --ink:#e7e9ee; --mute:#9aa3b2; --line:#2a303b; --accent:#9db4e8; --accent2:#fca311;
+    --alta:#ff8a80; --alta-bg:#3a1f1f; --mod:#ffcc80; --mod-bg:#3a2e17; --baixa:#a5d6a7; --baixa-bg:#1d3320; --neutro-bg:#242a34; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--accent);color:#fff;padding:18px 24px}
+@media (prefers-color-scheme: dark){ header{background:#0b1220} }
+header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.2px}
+header p{margin:2px 0 0;opacity:.8;font-size:13px}
+main{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.busca{display:flex;gap:10px;flex-wrap:wrap}
+.busca input{flex:1;min-width:240px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:var(--bg);color:var(--ink)}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 16px;font-weight:600;font-size:14px}
+.prim{background:var(--accent2);color:#14213d}
+.sec{background:var(--neutro-bg);color:var(--ink)}
+button:disabled{opacity:.55;cursor:default}
+.dica{color:var(--mute);font-size:13px;margin:10px 0 0}
+.dica a{color:inherit}
+.msg{padding:12px 14px;border-radius:8px;margin-bottom:16px;display:none}
+.msg.info{display:block;background:var(--neutro-bg)}
+.msg.erro{display:block;background:var(--alta-bg);color:var(--alta)}
+.msg.ok{display:block;background:var(--baixa-bg);color:var(--baixa)}
+.topo{display:flex;gap:16px;align-items:flex-start}
+.topo img{width:96px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);flex:none;background:var(--neutro-bg)}
+.topo h2{margin:0 0 4px;font-size:17px}
+.meta{color:var(--mute);font-size:13px}
+.meta a{color:inherit}
+.aviso-base{margin-top:8px;font-size:13px;color:var(--mod)}
+.loja-ok{margin-top:8px;font-size:13px;color:var(--baixa);font-weight:600}
+.loja-conferir{margin-top:8px;font-size:13px;color:var(--mod);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:720px){.tiles{grid-template-columns:1fr}.topo{flex-direction:column}}
+.tile{border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.tile .rot{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);font-weight:600}
+.tile .val{font-size:34px;font-weight:800;line-height:1.1;margin:4px 0}
+.tile .cl{font-weight:700}
+.tile.principal{border-width:2px}
+.Alta{background:var(--alta-bg);color:var(--alta);border-color:var(--alta)}
+.Moderada{background:var(--mod-bg);color:var(--mod);border-color:var(--mod)}
+.Baixa{background:var(--baixa-bg);color:var(--baixa);border-color:var(--baixa)}
+.Sem{background:var(--neutro-bg);color:var(--mute)}
+.tile .rot{color:inherit;opacity:.8}
+.leg{font-size:12px;color:var(--mute);margin-top:10px}
+h3{font-size:15px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+td.p{width:56px;text-align:right;font-weight:700;white-space:nowrap}
+td.p.pos{color:var(--alta)} td.p.neg{color:var(--baixa)} td.p.zero{color:var(--mute);font-weight:400}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.dois{grid-template-columns:1fr}}
+.orig{display:flex;gap:12px;align-items:center}
+.orig img{width:72px;height:72px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line)}
+select,textarea,.campo input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
+.linha{display:flex;gap:10px;flex-wrap:wrap}.linha>*{flex:1;min-width:150px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:14px}
+dt{color:var(--mute)} dd{margin:0;word-break:break-word}
+details summary{cursor:pointer;font-weight:600}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:g .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes g{to{transform:rotate(360deg)}}
+#resultado{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Verificador de anúncios de tênis Öus</h1>
+  <p>Índice de Suspeição (IS v1 e IS v2) e critério só de preço · TCC UFPR</p>
+</header>
+<main>
+  <div class="card">
+    <div class="busca">
+      <input id="link" type="url" placeholder="Cole o link do anúncio (Shopee, Mercado Livre, Netshoes ou loja)" autocomplete="off">
+      <button class="prim" id="btnAnalisar">Analisar</button>
+    </div>
+    <p class="dica">Links da Shopee abrem no seu Chrome: lá, clique no favorito <b>Analisar (TCC)</b> e em <b>Ver análise</b>.
+      Ainda não tem o favorito? <a href="/favorito" target="_blank">Instalar o favorito</a>.</p>
+  </div>
+
+  <div id="msg" class="msg"></div>
+
+  <section id="resultado">
+    <div class="card">
+      <div class="topo">
+        <img id="foto" alt="">
+        <div>
+          <h2 id="titulo"></h2>
+          <div class="meta" id="meta"></div>
+          <div class="aviso-base" id="naBase"></div>
+          <div id="loja"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+    <p class="leg">IS v2: Alta a partir de 60 pontos, Moderada a partir de 20. IS v1: Alta a partir de 60, Moderada a partir de 30.
+      Só preço: suspeito quando o preço é até 50% do oficial. O resultado é um indício para triagem, não uma prova de falsificação.</p>
+
+    <div class="card">
+      <h3>Modelo original de referência</h3>
+      <div class="orig" id="orig"></div>
+      <label for="selOrig">Trocar o modelo de referência</label>
+      <select id="selOrig"></select>
+      <div id="manual" style="display:none">
+        <div class="linha campo">
+          <div><label>Nome do modelo</label><input id="mNome" placeholder="Ex.: Imigrante Mescla"></div>
+          <div><label>Preço de referência</label><input id="mPreco" placeholder="Ex.: 449,90"></div>
+        </div>
+        <button class="sec" id="btnManual" style="margin-top:10px">Recalcular com este preço</button>
+      </div>
+    </div>
+
+    <div class="dois">
+      <div class="card"><h3>Sinais do IS v2</h3><table id="tabV2"></table></div>
+      <div class="card"><h3>Sinais do IS v1</h3><table id="tabV1"></table></div>
+    </div>
+
+    <div class="card">
+      <details>
+        <summary>Dados lidos do anúncio</summary>
+        <dl id="dados" style="margin-top:10px"></dl>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Salvar na base (planilha do TCC)</h3>
+      <div class="linha">
+        <div><label for="cls">Classificação manual</label>
+          <select id="cls"><option value="">Deixar em branco</option><option>Falsificado</option><option>Original</option></select></div>
+        <div><label for="niv">Nível de evidência</label>
+          <select id="niv"><option value="">-</option><option>Confirmado</option><option selected>Por indícios</option></select></div>
+        <div><label for="conj">Conjunto</label>
+          <select id="conj"><option selected>Validação</option><option>Calibração</option></select></div>
+      </div>
+      <label for="evid">Evidência da classificação</label>
+      <textarea id="evid"></textarea>
+      <label for="obs">Observações</label>
+      <textarea id="obs"></textarea>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="fotos" checked style="width:auto"> Salvar as fotos no Banco de imagens</label>
+      <button class="prim" id="btnSalvar" style="margin-top:12px">Salvar na base</button>
+    </div>
+  </section>
+</main>
+
+<script>
+window.name = 'tcc_interface';
+const $ = (id) => document.getElementById(id);
+let atual = null;
+
+const brl = (v) => v == null ? '-' : 'R$ ' + Number(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const num = (v) => v == null || v === '' ? '-' : Number(v).toLocaleString('pt-BR');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function mensagem(tipo, html) {
+  const m = $('msg'); m.className = 'msg ' + (tipo || ''); m.innerHTML = html || '';
+}
+
+async function post(caminho, corpo) {
+  const r = await fetch(caminho, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corpo)});
+  const j = await r.json().catch(() => ({erro: 'Resposta inválida do servidor.'}));
+  if (!r.ok || j.erro) throw new Error(j.erro || ('Erro ' + r.status));
+  return j;
+}
+
+async function analisar() {
+  const url = $('link').value.trim();
+  if (!url) return;
+  $('btnAnalisar').disabled = true;
+  mensagem('info', '<span class="spin"></span>Lendo o anúncio...');
+  try {
+    const j = await post('/api/analisar', {url});
+    if (j.modo === 'favorito') {
+      window.open(j.url, '_blank');
+      mensagem('info', 'Abri o anúncio numa nova aba do seu Chrome. Quando a página carregar, clique no favorito ' +
+        '<b>Analisar (TCC)</b> e depois em <b>Ver análise</b>: o resultado aparece aqui.');
+    } else { mostrar(j); }
+  } catch (e) { mensagem('erro', esc(e.message)); }
+  $('btnAnalisar').disabled = false;
+}
+
+function tile(rot, valor, classe, principal, extra) {
+  const c = classe || 'Sem';
+  return `<div class="tile ${c} ${principal ? 'principal' : ''}"><div class="rot">${rot}</div>
+    <div class="val">${valor}</div><div class="cl">${classe ? 'Risco ' + classe : 'Sem preço de referência'}</div>
+    ${extra ? `<div style="font-size:13px;margin-top:4px">${extra}</div>` : ''}</div>`;
+}
+
+function tabela(sinais) {
+  if (!sinais.length) return '<tr><td>Nenhum sinal calculado.</td></tr>';
+  return sinais.map(s => {
+    const cls = s.pontos > 0 ? 'pos' : s.pontos < 0 ? 'neg' : 'zero';
+    const p = s.pontos ? (s.pontos > 0 ? '+' : '') + num(s.pontos) : '0';
+    return `<tr><td class="p ${cls}">${p}</td><td><b>${esc(s.nome)}</b><br><span class="meta">${esc(s.detalhe)}</span></td></tr>`;
+  }).join('');
+}
+
+function mostrar(r) {
+  atual = r;
+  mensagem('', '');
+  const a = r.anuncio;
+  $('resultado').style.display = 'block';
+  $('foto').src = a.imagem || ''; $('foto').style.visibility = a.imagem ? 'visible' : 'hidden';
+  $('titulo').textContent = a.titulo;
+  $('meta').innerHTML = `${esc(a.plataforma)} · vendedor <b>${esc(a.vendedor || '-')}</b> · preço ${brl(a.preco)}` +
+    (a.preco_outros ? ` (outros meios ${brl(a.preco_outros)})` : '') + ` · <a href="${esc(a.url)}" target="_blank">abrir anúncio</a>`;
+  $('naBase').textContent = r.na_base.length ? `Este anúncio já está na base como ${r.na_base.join(', ')}.` : '';
+  $('loja').className = r.loja ? (r.loja.confirmada ? 'loja-ok' : 'loja-conferir') : '';
+  $('loja').textContent = r.loja ? `${r.loja.texto} ${r.loja.confirmada ? 'Considerada no IS v2 (−40).' : 'Não entra no índice até ser conferida.'}` : '';
+
+  const abaixo = r.razao_preco == null ? null : Math.round((1 - r.razao_preco) * 1000) / 10;
+  const txtPreco = abaixo == null ? '' : (abaixo >= 0 ? `${abaixo.toLocaleString('pt-BR')}% abaixo do oficial` : `${(-abaixo).toLocaleString('pt-BR')}% acima do oficial`);
+  const vfmt = (v) => v == null ? '-' : num(v);
+  const so = r.so_preco == null ? tile('Só preço', '-', '', false, '') :
+    `<div class="tile ${r.so_preco ? 'Alta' : 'Baixa'}"><div class="rot">Só preço</div><div class="val">${r.so_preco ? 'Suspeito' : 'Não suspeito'}</div>
+     <div class="cl">${txtPreco}</div></div>`;
+  const semRef = r.razao_preco == null ? 'sem preço de referência: o preço não entrou no cálculo' : '';
+  $('tiles').innerHTML = tile('IS v2', vfmt(r.v2.valor), r.v2.classe, true, semRef) + tile('IS v1', vfmt(r.v1.valor), r.v1.classe, false, '') + so;
+
+  const o = r.original;
+  $('orig').innerHTML = o ? `${o.imagem ? `<img src="${esc(o.imagem)}" alt="">` : ''}<div><b>${esc(o.nome)}</b><br>
+    preço oficial ${brl(o.preco)}${o.url && o.url.startsWith('http') ? ` · <a href="${esc(o.url)}" target="_blank">ver no site</a>` : ` · ${esc(o.url || '')}`}</div>`
+    : '<span class="meta">Nenhum modelo encontrado no catálogo. Escolha "Digitar manualmente".</span>';
+  const sel = $('selOrig');
+  sel.innerHTML = r.sugestoes.map((s, i) => `<option value="${i}" ${o && s.nome === o.nome ? 'selected' : ''}>${esc(s.nome)} — ${brl(s.preco)}</option>`).join('') +
+    `<option value="manual" ${o && !r.sugestoes.some(s => s.nome === o.nome) ? 'selected' : ''}>Digitar manualmente (modelo fora do catálogo)</option>`;
+  $('manual').style.display = sel.value === 'manual' ? 'block' : 'none';
+
+  $('tabV2').innerHTML = tabela(r.v2.sinais);
+  $('tabV1').innerHTML = tabela(r.v1.sinais);
+
+  const linhas = [
+    ['Idade da loja', a.idade_meses == null ? '-' : `${num(a.idade_meses)} meses`], ['Fonte da idade', a.fonte_idade || '-'],
+    ['Seguidores', num(a.seguidores)], ['Avaliações da loja', num(a.avaliacoes_loja)], ['Produtos na loja', num(a.produtos_loja)],
+    ['Vendidos', num(a.vendidos)], ['Selo', a.selo || '-'], ['Tamanhos', a.tamanhos || '-'], ['Estoque', a.estoque || '-'],
+    ['Cores', a.cores || '-'], ['Preço "de"', brl(a.preco_de)], ['Fotos encontradas', a.n_fotos],
+    ['Termos encontrados', r.termos.join(', ') || '-'], ['Termos técnicos', r.termos_tecnicos.join(', ') || '-'],
+    ['Observações', a.obs.join('; ') || '-'],
+  ];
+  $('dados').innerHTML = linhas.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+  $('evid').value = r.evidencia_sugerida || '';
+  if (r.loja && r.loja.confirmada) { $('cls').value = 'Original'; $('niv').value = 'Confirmado'; }
+  $('obs').value = r.obs_sugerida || '';
+  $('btnSalvar').disabled = false; $('btnSalvar').textContent = 'Salvar na base';
+  $('resultado').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+async function trocarOriginal(corpo) {
+  mensagem('info', '<span class="spin"></span>Recalculando...');
+  try { mostrar(await post('/api/original', Object.assign({id: atual.id}, corpo))); }
+  catch (e) { mensagem('erro', esc(e.message)); }
+}
+
+$('selOrig').addEventListener('change', () => {
+  const v = $('selOrig').value;
+  $('manual').style.display = v === 'manual' ? 'block' : 'none';
+  if (v !== 'manual') trocarOriginal({indice: Number(v)});
+});
+$('btnManual').addEventListener('click', () => trocarOriginal({nome: $('mNome').value, preco: $('mPreco').value}));
+$('btnAnalisar').addEventListener('click', analisar);
+$('link').addEventListener('keydown', (e) => { if (e.key === 'Enter') analisar(); });
+
+$('btnSalvar').addEventListener('click', async () => {
+  if (!atual) return;
+  $('btnSalvar').disabled = true;
+  mensagem('info', '<span class="spin"></span>Salvando na planilha e baixando as fotos...');
+  try {
+    const j = await post('/api/salvar', {id: atual.id, classificacao: $('cls').value, nivel: $('cls').value ? $('niv').value : '',
+      conjunto: $('conj').value, evidencia: $('evid').value, obs: $('obs').value, fotos: $('fotos').checked});
+    mensagem('ok', `Salvo como <b>${esc(j.id)}</b> na planilha. ${j.fotos} foto(s) salvas em ${esc(j.pasta)}.`);
+    $('btnSalvar').textContent = 'Salvo como ' + j.id;
+    $('naBase').textContent = `Este anúncio já está na base como ${j.id}.`;
+  } catch (e) { mensagem('erro', esc(e.message)); $('btnSalvar').disabled = false; }
+});
+
+// dados enviados pelo favorito "Analisar (TCC)"
+(async function receberDoFavorito() {
+  if (location.hash.length < 10) return;
+  let d = null;
+  try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+  if (!d) return;
+  $('link').value = d.url || '';
+  mensagem('info', '<span class="spin"></span>Analisando o anúncio enviado pelo favorito...');
+  try { mostrar(await post('/api/analisar_dados', d)); } catch (e) { mensagem('erro', esc(e.message)); }
+})();
+window.addEventListener('hashchange', () => location.reload());
+</script>
+</body>
+</html>

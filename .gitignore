@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.perfil_navegador/
+backup_planilha/
+saida/
+config_local.json
+*.xlsx
+*.diff
+links.txt
